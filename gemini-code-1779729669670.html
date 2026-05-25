@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRT Jakarta — Ticketing</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --primary: #1E293B;
+    --primary-light: #334155;
+    --accent: #2563EB;
+    --success: #10B981;
+    --bg-main: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --radius: 12px;
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+  }
+
+  /* HEADER MINIMALIS */
+  header {
+    background: var(--card-bg);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 32px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    padding: 24px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* FORM GRID */
+  .form-grid {
+    display: grid;
+    gap: 20px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--primary-light);
+  }
+
+  select, input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    background: #FDFDFD;
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 500px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  /* TARIF */
+  .tarif-display {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .tarif-amount {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .tarif-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* BUTTON */
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 10px;
+  }
+
+  .btn-submit:hover:not(:disabled) {
+    background: var(--primary-light);
+    transform: translateY(-1px);
+  }
+
+  .btn-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--primary);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: transform 0.3s ease;
+    z-index: 999;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-title">MRT Jakarta</div>
+    <div class="brand-sub">Ticketing System</div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-title">Data Perjalanan & Penumpang</div>
+    <div class="form-grid">
+      
+      <div class="form-row">
+        <div class="field">
+          <label>Stasiun Asal</label>
+          <select id="stasiun-asal" onchange="hitungTarif()">
+            <option value="">Pilih Stasiun</option>
+            <option>Lebak Bulus Grab</option>
+            <option>Fatmawati</option>
+            <option>Cipete Raya</option>
+            <option>Haji Nawi</option>
+            <option>Blok A</option>
+            <option>Blok M BCA</option>
+            <option>ASEAN</option>
+            <option>Senayan</option>
+            <option>Istora Mandiri</option>
+            <option>Bendungan Hilir</option>
+            <option>Setiabudi Astra</option>
+            <option>Dukuh Atas BNI</option>
+            <option>Bundaran HI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Stasiun Tujuan</label>
+          <select id="stasiun-tujuan" onchange="hitungTarif()">
+            <option value="">Pilih Stasiun</option>
+            <option>Lebak Bulus Grab</option>
+            <option>Fatmawati</option>
+            <option>Cipete Raya</option>
+            <option>Haji Nawi</option>
+            <option>Blok A</option>
+            <option>Blok M BCA</option>
+            <option>ASEAN</option>
+            <option>Senayan</option>
+            <option>Istora Mandiri</option>
+            <option>Bendungan Hilir</option>
+            <option>Setiabudi Astra</option>
+            <option>Dukuh Atas BNI</option>
+            <option>Bundaran HI</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Jumlah Penumpang</label>
+          <input type="number" id="jumlah" min="1" placeholder="0" oninput="hitungTarif()">
+        </div>
+        <div class="field">
+          <label>Email Penumpang (Wajib)</label>
+          <input type="email" id="email-penumpang" placeholder="contoh@gmail.com" required>
+        </div>
+      </div>
+
+      <div id="tarif-section" style="display:none">
+        <div class="tarif-display">
+          <div>
+            <div class="tarif-sub">Total Pembayaran</div>
+            <div class="tarif-amount" id="tarif-total">Rp 0</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="tarif-sub">Per orang</div>
+            <div id="tarif-per-orang" style="font-weight:500;">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-submit" id="btnSubmit" onclick="submitData()" disabled>Kirim Data & Email</button>
+    </div>
+  </div>
+</main>
+
+<div id="toast">Berhasil dikirim!</div>
+
+<script>
+const STATIONS = [
+  'Lebak Bulus Grab','Fatmawati','Cipete Raya','Haji Nawi',
+  'Blok A','Blok M BCA','ASEAN','Senayan','Istora Mandiri',
+  'Bendungan Hilir','Setiabudi Astra','Dukuh Atas BNI','Bundaran HI'
+];
+
+const TARIF_MATRIX = [
+  [0, 4000, 5000, 6000, 7000, 8000, 9000, 10000,11000,12000,13000,14000,14000],
+  [4000, 0, 4000, 5000, 6000, 7000, 7000, 9000, 9000, 10000,11000,12000,13000],
+  [5000, 4000, 0, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 9000, 10000,11000],
+  [6000, 5000, 3000, 0, 3000, 4000, 5000, 6000, 7000, 8000, 8000, 9000, 10000],
+  [7000, 6000, 4000, 3000, 0, 3000, 4000, 5000, 6000, 7000, 7000, 8000, 9000],
+  [8000, 7000, 5000, 4000, 3000, 0, 3000, 4000, 5000, 6000, 6000, 7000, 8000],
+  [9000, 7000, 6000, 5000, 4000, 3000, 0, 3000, 4000, 5000, 6000, 7000, 7000],
+  [10000, 9000, 8000, 7000, 6000, 5000, 4000, 0, 3000, 3000, 3000, 4000, 5000],
+  [11000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 0, 3000, 3000, 4000, 5000],
+  [12000,10000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 0, 3000, 3000, 4000],
+  [13000,11000, 9000, 8000, 7000, 6000, 6000, 4000, 3000, 3000, 0, 3000, 4000],
+  [14000,12000,10000, 9000, 8000, 7000, 7000, 5000, 4000, 3000, 3000, 0, 3000],
+  [14000,13000,11000,10000, 9000, 8000, 7000, 6000, 5000, 4000, 4000, 3000, 0]
+];
+
+// URL Webhook Aplikasi Script yang baru
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwM9ORYPOpForhaYlOs3R_FR_sgYwmTupaFKPu7pCV2gejBOKEUeiauhl9QGy-lTwb3/exec';
+
+let currentTarif = 0;
+
+function formatRp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+
+function hitungTarif() {
+  const asal = document.getElementById('stasiun-asal').value;
+  const tujuan = document.getElementById('stasiun-tujuan').value;
+  const jumlah = parseInt(document.getElementById('jumlah').value) || 0;
+  const section = document.getElementById('tarif-section');
+  const btn = document.getElementById('btnSubmit');
+
+  if (asal && tujuan && asal !== tujuan && jumlah > 0) {
+    const i = STATIONS.indexOf(asal);
+    const j = STATIONS.indexOf(tujuan);
+    const perOrang = TARIF_MATRIX[i][j];
+    currentTarif = perOrang * jumlah;
+
+    document.getElementById('tarif-total').textContent = formatRp(currentTarif);
+    document.getElementById('tarif-per-orang').textContent = formatRp(perOrang);
+    section.style.display = 'block';
+    btn.disabled = false;
+  } else {
+    section.style.display = 'none';
+    btn.disabled = true;
+    currentTarif = 0;
+  }
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'show';
+  setTimeout(() => toast.className = '', 3000);
+}
+
+// Basic Email Validator
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+async function submitData() {
+  const asal = document.getElementById('stasiun-asal').value;
+  const tujuan = document.getElementById('stasiun-tujuan').value;
+  const jumlah = document.getElementById('jumlah').value;
+  const email = document.getElementById('email-penumpang').value;
+  const btn = document.getElementById('btnSubmit');
+
+  if (!isValidEmail(email)) {
+    showToast('❌ Format email tidak valid!');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Memproses...';
+
+  const timestamp = new Date().toLocaleString('id-ID');
+  const rowData = { timestamp, asal, tujuan, jumlah, tarif: currentTarif, email };
+
+  try {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(rowData)
+    });
+    
+    showToast('✅ Berhasil disimpan & email terkirim!');
+    
+    // Reset Form
+    document.getElementById('stasiun-asal').value = '';
+    document.getElementById('stasiun-tujuan').value = '';
+    document.getElementById('jumlah').value = '';
+    document.getElementById('email-penumpang').value = '';
+    document.getElementById('tarif-section').style.display = 'none';
+    
+  } catch(e) {
+    showToast('❌ Gagal menghubungi server.');
+  } finally {
+    btn.textContent = 'Kirim Data & Email';
+  }
+}
+</script>
+</body>
+</html>
